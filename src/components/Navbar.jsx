@@ -1,118 +1,119 @@
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Menu, Moon, Sun, X } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 
 const Navbar = ({ darkMode, toggleDarkMode }) => {
-  const [activeSection, setActiveSection] = useState('home');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navItems = [
-    { name: 'Work', link: '#projects' },
     { name: 'About', link: '#about' },
+    { name: 'Work', link: '#projects' },
     { name: 'Skills', link: '#skills' },
     { name: 'Contact', link: '#contact' },
   ];
 
-  // Logic for the specific #81FF28 color scheme
-  const colors = darkMode
-    ? {
-        navBg: 'bg-black/40 border-b border-white/5',
-        textPrimary: 'text-white',
-        textSecondary: 'text-zinc-400',
-        textActive: 'text-[#81FF28]',
-        btnBg: 'bg-[#81FF28]',
-        btnText: 'text-black',
-        icon: 'text-[#81FF28]'
-      }
-    : {
-        // LIGHT MODE - Now using your requested Neon Green
-        navBg: 'bg-[#81FF28]', 
-        textPrimary: 'text-black',
-        textSecondary: 'text-black/70',
-        textActive: 'text-black font-bold',
-        btnBg: 'bg-black', // Black button pops best on green
-        btnText: 'text-white',
-        icon: 'text-black'
-      };
-
   return (
-    <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${colors.navBg} ${darkMode ? 'backdrop-blur-xl' : ''}`}>
-      <div className="max-w-[1440px] mx-auto px-6 lg:px-12 h-20 flex items-center justify-between">
+    <>
+      <style>
+        {`@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap');`}
+      </style>
 
+      <nav className={`fixed top-0 left-0 w-full z-[9999] h-20 flex items-center justify-between px-6 lg:px-12 transition-all ${darkMode ? 'bg-black/90 border-b border-white/10' : 'bg-[#81FF28] border-b border-black/10'} backdrop-blur-md`}>
+        
         {/* Logo */}
-        <motion.a href="/" className="flex items-center">
-          <span className={`text-2xl font-black tracking-tighter ${colors.textPrimary} uppercase`}>
-            Portfolio<span className={darkMode ? "text-[#81FF28]" : "text-black/30"}>.</span>
-          </span>
-        </motion.a>
+        <div className={`text-2xl font-black uppercase tracking-tighter ${darkMode ? 'text-white' : 'text-black'}`}>
+          Portfolio<span className={darkMode ? "text-[#81FF28]" : "text-white"}>.</span>
+        </div>
 
         {/* Desktop Navigation */}
         <div className="hidden lg:flex items-center space-x-10">
-        {navItems.map((item) => (
-  <a
-    key={item.name}
-    href={item.link}
-    onClick={() => setActiveSection(item.name.toLowerCase())}
-    className="group relative"
-  >
-    <span className={`text-sm font-medium tracking-wide transition-colors duration-300 ${
-      activeSection === item.name.toLowerCase() 
-        ? colors.textActive 
-        : `${colors.textSecondary} ${darkMode ? 'group-hover:text-[#81FF28]' : 'group-hover:text-white'}`
-    }`}>
-      {item.name}
-    </span>
-    {activeSection === item.name.toLowerCase() && (
-      <motion.div 
-        layoutId="dot" 
-        className={`absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full ${darkMode ? 'bg-[#81FF28]' : 'bg-black'}`} 
-      />
-    )}
-  </a>
-))}
-
-          <div className={`h-4 w-[1px] mx-2 ${darkMode ? 'bg-white/10' : 'bg-black/10'}`} />
-
+          {navItems.map((item) => (
+            <a key={item.name} href={item.link} className={`text-sm font-bold tracking-widest uppercase transition-colors ${darkMode ? 'text-zinc-400 hover:text-[#81FF28]' : 'text-black/70 hover:text-black'}`}>
+              {item.name}
+            </a>
+          ))}
           <button onClick={toggleDarkMode} className="p-2 transition-transform active:scale-90">
-            {darkMode ? <Sun size={18} className={colors.icon} /> : <Moon size={18} className={colors.icon} />}
+            {darkMode ? <Sun size={20} className="text-[#81FF28]" /> : <Moon size={20} className="text-black" />}
           </button>
-
-          <SpotlightButton btnBg={colors.btnBg} btnText={colors.btnText} darkMode={darkMode} />
+          
+          <SpotlightButton darkMode={darkMode} text="GET IN TOUCH" />
         </div>
 
         {/* Mobile Toggle */}
-        <div className="lg:hidden flex items-center space-x-4">
-          <button onClick={toggleDarkMode} className={colors.textPrimary}>
-            {darkMode ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
-          <button onClick={() => setIsMenuOpen(!isMenuOpen)} className={colors.textPrimary}>
-            {isMenuOpen ? <X /> : <Menu />}
+        <div className="lg:hidden flex items-center">
+          <button onClick={() => setIsMenuOpen(true)} className={darkMode ? "text-[#81FF28]" : "text-black"}>
+            <Menu size={35} />
           </button>
         </div>
-      </div>
-    </nav>
+      </nav>
+
+      {/* Mobile Overlay */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            style={{ backgroundColor: '#000000', position: 'fixed', inset: 0, zIndex: 10000 }}
+            className="lg:hidden flex flex-col items-center justify-center"
+          >
+            <button onClick={() => setIsMenuOpen(false)} className="absolute top-6 right-6 text-[#81FF28]">
+              <X size={40} />
+            </button>
+
+            <div className="flex flex-col items-center space-y-6 w-full px-10">
+              {navItems.map((item, index) => (
+                <motion.a
+                  key={item.name}
+                  href={item.link}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                  onClick={() => setIsMenuOpen(false)}
+                  className="text-[#81FF28] text-5xl font-black uppercase tracking-tighter active:text-white"
+                >
+                  {item.name}
+                </motion.a>
+              ))}
+
+              <div className="pt-10 w-full flex justify-center">
+                <SpotlightButton darkMode={true} text="Get In Touch" isMobile={true} onClick={() => setIsMenuOpen(false)} />
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };
 
-const SpotlightButton = ({ btnBg, btnText, darkMode }) => {
+const SpotlightButton = ({ darkMode, text, isMobile, onClick }) => {
   const btnRef = useRef(null);
   const spanRef = useRef(null);
 
   useEffect(() => {
     const handleMouseMove = (e) => {
       if (!btnRef.current || !spanRef.current) return;
+      const { left, top, width, height } = btnRef.current.getBoundingClientRect();
+      const x = e.clientX - left;
+      const y = e.clientY - top;
       
-      const rect = btnRef.current.getBoundingClientRect();
-      // Precise calculation: Mouse position minus the button's left offset
-      const x = e.clientX - rect.left;
-      const left = `${(x / rect.width) * 100}%`;
-      
-      spanRef.current.animate({ left }, { duration: 250, fill: "forwards" });
+      const xPct = (x / width) * 100;
+      const yPct = (y / height) * 100;
+
+      // This is the "Previous Mode" logic that follows the cursor
+      spanRef.current.animate(
+        { left: `${xPct}%`, top: `${yPct}%` },
+        { duration: 250, fill: "forwards" }
+      );
     };
 
     const handleMouseLeave = () => {
       if (spanRef.current) {
-        spanRef.current.animate({ left: "50%" }, { duration: 100, fill: "forwards" });
+        spanRef.current.animate(
+          { left: "50%", top: "50%" },
+          { duration: 100, fill: "forwards" }
+        );
       }
     };
 
@@ -121,12 +122,9 @@ const SpotlightButton = ({ btnBg, btnText, darkMode }) => {
       btn.addEventListener("mousemove", handleMouseMove);
       btn.addEventListener("mouseleave", handleMouseLeave);
     }
-
     return () => {
-      if (btn) {
-        btn.removeEventListener("mousemove", handleMouseMove);
-        btn.removeEventListener("mouseleave", handleMouseLeave);
-      }
+      btn?.removeEventListener("mousemove", handleMouseMove);
+      btn?.removeEventListener("mouseleave", handleMouseLeave);
     };
   }, []);
 
@@ -134,18 +132,22 @@ const SpotlightButton = ({ btnBg, btnText, darkMode }) => {
     <motion.a
       href="#contact"
       ref={btnRef}
-      className={`relative overflow-hidden rounded-sm ${btnBg} ${btnText} w-64 py-3 text-sm font-bold tracking-widest shadow-lg flex justify-center items-center transition-colors duration-300`}
+      onClick={onClick}
+      whileTap={{ scale: 0.96 }}
+      style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+      className={`relative overflow-hidden rounded-sm font-bold uppercase shadow-lg flex justify-center items-center transition-all
+        ${isMobile ? 'w-full py-5 text-lg tracking-widest' : 'px-16 py-4 text-[11px] tracking-[0.3em]'}
+        ${darkMode ? 'bg-[#81FF28] text-black' : 'bg-black text-white'}
+      `}
     >
-      <span className="pointer-events-none relative z-10">
-        GET IN TOUCH
-      </span>
+      <span className="relative z-10">{text}</span>
+      
+      {/* The Animated Glow Span */}
       <span
         ref={spanRef}
-        // If dark mode: Green glow on White button
-        // If light mode: White glow on Black button (to pop against Green nav)
-        className={`pointer-events-none absolute left-[50%] top-[50%] h-40 w-40 -translate-x-[50%] -translate-y-[50%] rounded-full blur-[32px] transition-colors duration-300 ${
-          darkMode ? 'bg-white opacity-40' : 'bg-[#81FF28] opacity-40'
-        }`}
+        className={`pointer-events-none absolute left-[50%] top-[50%] h-48 w-48 -translate-x-[50%] -translate-y-[50%] rounded-full blur-[30px] transition-opacity duration-300
+          ${darkMode ? 'bg-white/60' : 'bg-[#81FF28]/50'}
+        `}
       />
     </motion.a>
   );

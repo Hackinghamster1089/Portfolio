@@ -20,9 +20,9 @@ const Contact = () => {
     setIsSending(true);
 
     // Replace these with your actual IDs
-    const SERVICE_ID = "service_xxxxxx";  // From Email Services tab
-    const TEMPLATE_ID = "template_xxxxxx"; // From Email Templates tab
-    const PUBLIC_KEY = "your_public_key_here"; // From Account -> General tab
+    const SERVICE_ID = "service_98xyc4s";  // From Email Services tab
+    const TEMPLATE_ID = "template_f3msgqq"; // From Email Templates tab
+    const PUBLIC_KEY = "qqqwU__xOieaE2GhP"; // From Account -> General tab
 
     emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, form.current, PUBLIC_KEY)
       .then((result) => {
